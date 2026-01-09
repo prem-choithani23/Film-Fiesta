@@ -5,19 +5,17 @@ import { useFetch } from "../hooks";
 const MovieDetailPage = ({ apiPath }) => {
   const params = useParams();
   const id = params.id;
-  console.log(id);
+  
   const url = `https://api.themoviedb.org/3/${apiPath}${id}?api_key=${process.env.REACT_APP_API_KEY}`;
-  console.log(url);
+  
   const { data: movie, isLoading, error, setUrl } = useFetch(url);
-  console.log(movie);
-  console.log(error);
+  
   useEffect(() => {
     const url = `https://api.themoviedb.org/3/${apiPath}${id}?api_key=${process.env.REACT_APP_API_KEY}`;
     setUrl(url);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url]);
-  console.log(movie);
-  console.log(error);
+  
   return (
     <>
       {error && <p>Some Internal Error</p>}

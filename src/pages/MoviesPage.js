@@ -5,54 +5,66 @@ import { renderSkeletons } from "../components";
 
 const MoviesPage = ({ apiPath, title }) => {
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(true);
-  const [allMovies, setAllMovies] = useState([]);
+
   const url = `https://api.themoviedb.org/3/${apiPath}?api_key=${process.env.REACT_APP_API_KEY}&page=${page}`;
   const { data: movies, isLoading, error, setUrl } = useFetch(url);
 
   useDynamicTitle(title);
 
   useEffect(() => {
-    if (movies) {
-      setAllMovies((prevMovies) => [...prevMovies, ...movies.results]);
-      setHasMore(movies.total_pages > page);
+    setUrl(url);
+  }, [page, apiPath]);
+
+  const handlePrev = () => {
+    if (page > 1) setPage((p) => p - 1);
+  };
+
+  const handleNext = () => {
+    if (movies && page < movies.total_pages) {
+      setPage((p) => p + 1);
     }
-  }, [movies, page]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (
-        window.innerHeight + window.scrollY >=
-          document.documentElement.scrollHeight - 200 &&
-        !isLoading &&
-        hasMore
-      ) {
-        setPage((prevPage) => prevPage + 1);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isLoading, hasMore]);
-
-  useEffect(() => {
-    setUrl(
-      `https://api.themoviedb.org/3/${apiPath}?api_key=${process.env.REACT_APP_API_KEY}&page=${page}`
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page]);
+  };
 
   return (
     <>
       <div className="flex flex-wrap max-sm:justify-evenly">
         {error && <p>Some Internal Error</p>}
         {isLoading && renderSkeletons(6)}
-        {allMovies.length === 0 && !isLoading && <p>No Movies to show!</p>}
-        {allMovies.map((movie) => (
-          <MovieCard movie={movie} key={movie.id} />
-        ))}
+
+        {!isLoading &&
+          movies?.results?.map((movie) => (
+            <MovieCard movie={movie} key={movie.id} />
+          ))}
+
+        {!isLoading && movies?.results?.length === 0 && (
+          <p>No Movies to show!</p>
+        )}
       </div>
-      {hasMore && !isLoading && <p className="text-center">Loading more...</p>}
+
+      {/* Pagination Controls */}
+      {movies && (
+        <div className="flex justify-center items-center gap-4 my-6">
+          <button
+            onClick={handlePrev}
+            disabled={page === 1}
+            className="px-4 py-2 bg-gray-700 text-white rounded disabled:opacity-50"
+          >
+            Previous
+          </button>
+
+          <span className="font-semibold">
+            Page {page} of {movies.total_pages}
+          </span>
+
+          <button
+            onClick={handleNext}
+            disabled={page === movies.total_pages}
+            className="px-4 py-2 bg-gray-700 text-white rounded disabled:opacity-50"
+          >
+            Next
+          </button>
+        </div>
+      )}
     </>
   );
 };
